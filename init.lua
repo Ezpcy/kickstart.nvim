@@ -607,17 +607,66 @@ require('lazy').setup({
       --    :Mason
       --
       -- You can press `g?` for help in this menu.
-      local ensure_installed = vim.tbl_keys(servers or {})
-      vim.list_extend(ensure_installed, {
-        -- You can add other tools here that you want Mason to install
-      })
-
-      require('mason-tool-installer').setup { ensure_installed = ensure_installed }
-
       -- Check first if nvim is running on an Android device. Since Mason doesn't
       -- support Android, we need to exclude the lua lsp and start the one which should
       -- be installed from the repository
       local is_termux = (vim.env.PREFIX or ''):find 'com.termux' ~= nil
+
+      local ensure_installed = vim.tbl_keys(servers or {})
+      -- Mason package names (`:Mason`). Skipped on Termux, where most of these
+      -- have no Android build and would just fail to install.
+      if not is_termux then
+        vim.list_extend(ensure_installed, {
+          -- LSPs (lua-language-server comes from `lua_ls` in `servers` above)
+          'bash-language-server',
+          'clangd',
+          'css-lsp',
+          'css-variables-language-server',
+          'eslint-lsp',
+          'fish-lsp',
+          'gh-actions-language-server',
+          'gitlab-ci-ls',
+          'html-lsp',
+          'htmx-lsp',
+          'json-lsp',
+          'ltex-ls-plus', -- excluded from automatic_enable below; enable per project
+          'neocmakelsp',
+          'python-lsp-server',
+          'rust-analyzer',
+          'tailwindcss-language-server',
+          'termux-language-server',
+          'texlab',
+          'tinymist',
+          'vtsls', -- TS/JS (don't also install typescript-language-server: both would attach)
+          'yaml-language-server',
+          -- jdtls + java-debug are managed by nvim-java, not Mason
+          -- Formatters
+          'biome',
+          'cmakelang', -- includes cmake-lint
+          'latexindent',
+          'prettier',
+          'prettierd',
+          'shfmt',
+          'stylua',
+          'typstyle',
+          'yamlfmt',
+          -- Linters
+          'ast-grep',
+          'checkstyle',
+          'markdownlint',
+          'yamllint',
+          -- Debug adapters
+          'bash-debug-adapter',
+          'codelldb',
+          'cortex-debug',
+          'debugpy',
+          'delve',
+          -- Misc
+          'jupytext',
+        })
+      end
+
+      require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       if not is_termux then
         for name, server in pairs(servers) do
