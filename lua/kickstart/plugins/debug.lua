@@ -80,15 +80,16 @@ return {
       },
     }
 
+    -- Update this to ensure that you have the debuggers for the langs you want
+    local ensure_installed = { 'java-debug-adapter', 'java-test' }
+    -- Mason builds delve with Go, so on Termux only install it if Go is available
+    local is_termux = (vim.env.PREFIX or ''):find 'com.termux' ~= nil
+    if not is_termux or vim.fn.executable 'go' == 1 then table.insert(ensure_installed, 'delve') end
+
     require('mason-nvim-dap').setup {
       -- You'll need to check that you have the required things installed
       -- online, please don't ask me how to install them :)
-      ensure_installed = {
-        -- Update this to ensure that you have the debuggers for the langs you want
-        'delve',
-        'java-debug-adapter',
-        'java-test',
-      },
+      ensure_installed = ensure_installed,
       -- Makes a best effort to setup the various debuggers with
       -- reasonable debug configurations
       automatic_installation = true,

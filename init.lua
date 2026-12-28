@@ -197,7 +197,11 @@ vim.api.nvim_set_keymap('n', '<m-d>', '<cmd>RustOpenExternalDocs<Cr>', { noremap
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
-  callback = function() vim.hl.hl_op() end,
+  callback = function()
+    -- `hl_op` replaces the deprecated `on_yank`, but older versions (e.g. 0.12 on Termux) don't have it yet
+    local highlight = vim.hl.hl_op or vim.hl.on_yank
+    highlight()
+  end,
 })
 
 -- [[ Install `lazy.nvim` plugin manager ]]
@@ -616,7 +620,8 @@ require('lazy').setup({
       -- be installed from the repository
       local is_termux = (vim.env.PREFIX or ''):find 'com.termux' ~= nil
 
-      local ensure_installed = vim.tbl_keys(servers or {})
+      -- On Termux, install the servers with `pkg` instead (e.g. `pkg install lua-language-server`)
+      local ensure_installed = is_termux and {} or vim.tbl_keys(servers or {})
       -- Mason package names (`:Mason`). Skipped on Termux, where most of these
       -- have no Android build and would just fail to install.
       if not is_termux then
